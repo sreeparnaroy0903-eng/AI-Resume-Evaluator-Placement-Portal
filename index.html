@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HireSmart.ai - Smart Resume Evaluation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .main-section {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-section {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .score-number {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .analysis-card {
+            background: #f8f9ff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .analysis-card h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .badge-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .suggestions {
+            background: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .suggestions h3 {
+            color: #f57c00;
+            margin-bottom: 1rem;
+        }
+
+        .suggestions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .suggestions li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .suggestions li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #f57c00;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .job-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .job-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .job-company {
+            font-size: 2rem;
+        }
+
+        .job-match {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .job-title {
+            color: #667eea;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .job-company-name {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .job-details {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .job-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .job-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .skill-tag {
+            background: #f0f2ff;
+            color: #667eea;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        .apply-btn {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .apply-btn:hover {
+            background: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 0.3rem;
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .user-name {
+            color: #555;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: #f44336;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .strength-bar {
+            height: 5px;
+            border-radius: 3px;
+            margin-top: 0.3rem;
+            transition: all 0.3s;
+        }
+
+        .strength-weak {
+            background: #f44336;
+            width: 33%;
+        }
+
+        .strength-medium {
+            background: #ff9800;
+            width: 66%;
+        }
+
+        .strength-strong {
+            background: #4caf50;
+            width: 100%;
+        }
+
+        .modal-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .modal-footer p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .modal-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .nav-links a {
+                display: none;
+            }
+
+            .main-section {
+                padding: 1.5rem;
+            }
+
+            .stats-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span>🎯</span>
+            HireSmart.ai
+        </div>
+        <div class="nav-links">
+            <a href="#home" onclick="scrollToSection(event, 'home')">Home</a>
+            <a href="#features" onclick="scrollToSection(event, 'features')">Features</a>
+            <a href="#about" onclick="scrollToSection(event, 'about')">About</a>
+            <a href="#contact" onclick="scrollToSection(event, 'contact')">Contact</a>
+            <div id="authButtons">
+                <button class="btn-primary" onclick="openSignInModal()">Sign In</button>
+            </div>
+            <div id="userInfo" class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span class="user-name" id="userName">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero" id="home">
+        <h1>Smart. Fast. Your Career Companion.</h1>
+        <p>AI-Powered Resume Evaluation & Placement Portal</p>
+    </div>
+
+    <div class="container">
+        <div class="main-section">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 2rem;">Upload Your Resume</h2>
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <h3>Drag & Drop your resume here</h3>
+                <p style="color: #666; margin: 1rem 0;">or click to browse</p>
+                <p style="color: #999; font-size: 0.9rem;">Supports PDF, DOCX, and TXT formats</p>
+                <input type="file" class="file-input" id="fileInput" accept=".pdf,.docx,.txt">
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <h3 style="color: #667eea;">Analyzing your resume...</h3>
+                <p style="color: #666;">Our AI is evaluating your profile</p>
+            </div>
+
+            <div class="score-section" id="scoreSection">
+                <div class="score-display">
+                    <h2>Your Resume Score</h2>
+                    <div class="score-number" id="scoreNumber">0</div>
+                    <p>You're in the top <span id="percentile">0</span>% of candidates!</p>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-number">92</div>
+                        <div class="stat-label">Format Quality</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">88</div>
+                        <div class="stat-label">Content Relevance</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">85</div>
+                        <div class="stat-label">Skills Match</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">90</div>
+                        <div class="stat-label">Experience Level</div>
+                    </div>
+                </div>
+
+                <h3 style="color: #667eea; margin-top: 2rem;">Detailed Analysis</h3>
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h4>Formatting & Layout</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 92%;">92%</div>
+                        </div>
+                        <span class="badge badge-excellent">Excellent</span>
+                    </div>
+
+                    <div class="analysis-card">
+                        <h4>Grammar & Spelling</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 95%;">95%</div>
+                        </div>
+                        <span class="badge badge-excellent">Excellent</span>
+                    </div>
+
+                    <div class="analysis-card">
+                        <h4>Skill Matching</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%;">85%</div>
+                        </div>
+                        <span class="badge badge-good">Good</span>
+                    </div>
+
+                    <div class="analysis-card">
+                        <h4>Experience Relevance</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 88%;">88%</div>
+                        </div>
+                        <span class="badge badge-good">Good</span>
+                    </div>
+                </div>
+
+                <div class="suggestions">
+                    <h3>💡 Recommendations to Improve</h3>
+                    <ul>
+                        <li>Add more quantifiable achievements with specific metrics</li>
+                        <li>Include relevant certifications in cloud computing</li>
+                        <li>Expand technical skills section with trending technologies</li>
+                        <li>Add links to GitHub projects or portfolio website</li>
+                        <li>Consider adding a professional summary at the top</li>
+                    </ul>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="viewJobsBtn" style="padding: 1rem 2rem; font-size: 1.1rem;">View Matching Jobs</button>
+                    <button class="btn-secondary" id="downloadResumeBtn" style="padding: 1rem 2rem; font-size: 1.1rem;">Download Optimized Resume</button>
+                </div>
+
+                <div id="jobsSection" style="display: none; margin-top: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem;">🎯 Recommended Jobs For You</h3>
+                    <div class="jobs-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <h2 style="text-align: center; color: white; margin: 3rem 0 2rem;" id="features">Why Choose HireSmart.ai?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI-Powered Analysis</h3>
+                <p>Advanced algorithms evaluate your resume against industry standards and job requirements.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Instant Scoring</h3>
+                <p>Get immediate feedback with detailed breakdowns of your resume's strengths and weaknesses.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Smart Job Matching</h3>
+                <p>Discover opportunities that align perfectly with your skills and career goals.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Career Insights</h3>
+                <p>Receive personalized recommendations to boost your employability and stand out.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>Application Tracking</h3>
+                <p>Monitor your job applications, interviews, and offers all in one dashboard.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Success Metrics</h3>
+                <p>Compare your profile with top candidates and track improvement over time.</p>
+            </div>
+        </div>
+
+        <div class="main-section" id="about" style="margin-top: 3rem;">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 2rem;">About HireSmart.ai</h2>
+            <div style="max-width: 800px; margin: 0 auto;">
+                <p style="line-height: 1.8; color: #555; margin-bottom: 1.5rem;">
+                    HireSmart.ai is a cutting-edge AI-powered platform designed to revolutionize the job search and recruitment process. Our advanced algorithms analyze resumes with precision, providing candidates with actionable insights to improve their profiles and connect with the right opportunities.
+                </p>
+                <p style="line-height: 1.8; color: #555; margin-bottom: 1.5rem;">
+                    Founded by a team of HR professionals and AI experts, we understand the challenges faced by both job seekers and recruiters. Our mission is to bridge this gap using intelligent technology that makes hiring smarter, faster, and more effective.
+                </p>
+                <div class="stats-row" style="margin-top: 2rem;">
+                    <div class="stat-item">
+                        <div class="stat-number">50K+</div>
+                        <div class="stat-label">Resumes Analyzed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">5K+</div>
+                        <div class="stat-label">Successful Placements</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Partner Companies</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-section" id="contact" style="margin-top: 3rem;">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 2rem;">Get In Touch</h2>
+            <div style="max-width: 600px; margin: 0 auto;">
+                <form id="contactForm" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600;">Name</label>
+                        <input type="text" id="contactName" required style="width: 100%; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600;">Email</label>
+                        <input type="email" id="contactEmail" required style="width: 100%; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600;">Subject</label>
+                        <input type="text" id="contactSubject" required style="width: 100%; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600;">Message</label>
+                        <textarea id="contactMessage" required rows="5" style="width: 100%; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="padding: 1rem; font-size: 1.1rem; width: 100%;">Send Message</button>
+                </form>
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9ff; border-radius: 10px;">
+                    <h4 style="color: #667eea; margin-bottom: 1rem;">Contact Information</h4>
+                    <p style="color: #555; margin-bottom: 0.5rem;">📧 Email: support@hiresmart.ai</p>
+                    <p style="color: #555; margin-bottom: 0.5rem;">📞 Phone: +1 (555) 123-4567</p>
+                    <p style="color: #555;">📍 Address: 123 Tech Street, San Francisco, CA 94105</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2024 HireSmart.ai - All Rights Reserved</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Empowering careers with intelligent technology</p>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div id="signInModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeSignInModal()">&times;</span>
+            <h2 style="color: #667eea; margin-bottom: 1.5rem; text-align: center;">Sign In</h2>
+            <form id="signInForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signInEmail" required placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signInPassword" required placeholder="Enter your password">
+                </div>
+                <div id="signInError" class="error-message" style="display: none; margin-bottom: 1rem;"></div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1rem;">Sign In</button>
+            </form>
+            <div class="modal-footer">
+                <p>Don't have an account? <a onclick="switchToSignUp()">Sign Up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signUpModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeSignUpModal()">&times;</span>
+            <h2 style="color: #667eea; margin-bottom: 1.5rem; text-align: center;">Create Account</h2>
+            <form id="signUpForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signUpName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signUpEmail" required placeholder="your.email@example.com">
+                    <div id="emailError" class="error-message" style="display: none;">Email already exists</div>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="signUpPhone" required placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signUpPassword" required placeholder="Create a strong password" oninput="checkPasswordStrength()">
+                    <small>Password must be at least 8 characters</small>
+                    <div id="passwordStrength" class="password-strength" style="display: none;">
+                        <div id="strengthBar" class="strength-bar"></div>
+                        <span id="strengthText"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="signUpConfirmPassword" required placeholder="Re-enter your password">
+                    <div id="confirmPasswordError" class="error-message" style="display: none;">Passwords do not match</div>
+                </div>
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="signUpAccountType" required>
+                        <option value="">Select account type</option>
+                        <option value="jobseeker">Job Seeker</option>
+                        <option value="recruiter">Recruiter</option>
+                        <option value="company">Company</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1rem;">Create Account</button>
+            </form>
+            <div class="modal-footer">
+                <p>Already have an account? <a onclick="switchToSignIn()">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // In-memory storage for users (simulating a database)
+        let users = [];
+        let currentUser = null;
+
+        // Upload Area functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const loading = document.getElementById('loading');
+        const scoreSection = document.getElementById('scoreSection');
+        const scoreNumber = document.getElementById('scoreNumber');
+        const percentile = document.getElementById('percentile');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            const validTypes = [
+                'application/pdf',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'text/plain'
+            ];
+
+            if (!validTypes.includes(file.type)) {
+                alert('Please upload a PDF, DOCX, or TXT file');
+                return;
+            }
+
+            uploadArea.style.display = 'none';
+            loading.style.display = 'block';
+
+            setTimeout(() => {
+                loading.style.display = 'none';
+                scoreSection.style.display = 'block';
+                animateScore();
+                scoreSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 3000);
+        }
+
+        function animateScore() {
+            const targetScore = 89;
+            const targetPercentile = 85;
+            let currentScore = 0;
+            let currentPercentile = 0;
+
+            const interval = setInterval(() => {
+                if (currentScore < targetScore) {
+                    currentScore++;
+                    scoreNumber.textContent = currentScore;
+                }
+                if (currentPercentile < targetPercentile) {
+                    currentPercentile++;
+                    percentile.textContent = currentPercentile;
+                }
+                if (currentScore >= targetScore && currentPercentile >= targetPercentile) {
+                    clearInterval(interval);
+                }
+            }, 20);
+        }
+
+        // Jobs functionality
+        document.getElementById('viewJobsBtn').addEventListener('click', function () {
+            const jobsSection = document.getElementById('jobsSection');
+
+            if (jobsSection.style.display === 'none') {
+                loadMatchingJobs();
+                jobsSection.style.display = 'block';
+                this.textContent = 'Hide Jobs';
+
+                setTimeout(() => {
+                    jobsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            } else {
+                jobsSection.style.display = 'none';
+                this.textContent = 'View Matching Jobs';
+            }
+        });
+
+        document.getElementById('downloadResumeBtn').addEventListener('click', function () {
+            const resumeContent = `
+HireSmart.ai - Optimized Resume
+================================
+
+PROFESSIONAL SUMMARY
+--------------------
+Highly skilled professional with excellent qualifications and strong performance metrics.
+Resume Score: 89/100 | Top 85% Percentile
+
+KEY STRENGTHS
+-------------
+✓ Format Quality: 92%
+✓ Grammar & Spelling: 95%
+✓ Skills Match: 85%
+✓ Experience Relevance: 88%
+
+RECOMMENDATIONS IMPLEMENTED
+---------------------------
+→ Added quantifiable achievements with specific metrics
+→ Included relevant certifications
+→ Expanded technical skills section
+→ Added portfolio links
+→ Professional summary included
+
+---
+Generated by HireSmart.ai
+Date: ${new Date().toLocaleDateString()}
+            `;
+
+            const blob = new Blob([resumeContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Optimized_Resume_HireSmart.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            alert('✅ Your optimized resume has been downloaded successfully!');
+        });
+
+        function loadMatchingJobs() {
+            const jobsGrid = document.querySelector('.jobs-grid');
+
+            const jobs = [
+                {
+                    company: '🏢',
+                    title: 'Senior Software Engineer',
+                    companyName: 'TechCorp Inc.',
+                    location: 'San Francisco, CA',
+                    type: 'Full-time',
+                    salary: '$120k - $160k',
+                    match: '95%',
+                    skills: ['JavaScript', 'React', 'Node.js', 'AWS']
+                },
+                {
+                    company: '💼',
+                    title: 'Full Stack Developer',
+                    companyName: 'StartupXYZ',
+                    location: 'Remote',
+                    type: 'Full-time',
+                    salary: '$100k - $140k',
+                    match: '92%',
+                    skills: ['Python', 'Django', 'PostgreSQL', 'Docker']
+                },
+                {
+                    company: '🚀',
+                    title: 'Frontend Developer',
+                    companyName: 'Digital Solutions Ltd',
+                    location: 'New York, NY',
+                    type: 'Contract',
+                    salary: '$90k - $120k',
+                    match: '88%',
+                    skills: ['Vue.js', 'TypeScript', 'CSS', 'Figma']
+                },
+                {
+                    company: '🎯',
+                    title: 'DevOps Engineer',
+                    companyName: 'CloudTech Systems',
+                    location: 'Austin, TX',
+                    type: 'Full-time',
+                    salary: '$110k - $150k',
+                    match: '85%',
+                    skills: ['Kubernetes', 'CI/CD', 'Terraform', 'Jenkins']
+                },
+                {
+                    company: '💻',
+                    title: 'Backend Developer',
+                    companyName: 'Enterprise Solutions',
+                    location: 'Seattle, WA',
+                    type: 'Full-time',
+                    salary: '$105k - $145k',
+                    match: '90%',
+                    skills: ['Java', 'Spring Boot', 'Microservices', 'Redis']
+                },
+                {
+                    company: '🌟',
+                    title: 'UI/UX Developer',
+                    companyName: 'Creative Digital Agency',
+                    location: 'Los Angeles, CA',
+                    type: 'Full-time',
+                    salary: '$95k - $130k',
+                    match: '87%',
+                    skills: ['React', 'Tailwind', 'Figma', 'JavaScript']
+                }
+            ];
+
+            jobsGrid.innerHTML = jobs.map(job => `
+                <div class="job-card">
+                    <div class="job-header">
+                        <div class="job-company">${job.company}</div>
+                        <div class="job-match">${job.match} Match</div>
+                    </div>
+                    <div class="job-title">${job.title}</div>
+                    <div class="job-company-name">${job.companyName}</div>
+                    <div class="job-details">
+                        <div class="job-detail-item">📍 ${job.location}</div>
+                        <div class="job-detail-item">⏰ ${job.type}</div>
+                        <div class="job-detail-item">💰 ${job.salary}</div>
+                    </div>
+                    <div class="job-skills">
+                        ${job.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                    </div>
+                    <button class="apply-btn" onclick="applyToJob('${job.title}', '${job.companyName}')">Apply Now</button>
+                </div>
+            `).join('');
+        }
+
+        function applyToJob(title, company) {
+            alert(`🎉 Application submitted for ${title} at ${company}!\n\nYour optimized resume has been sent to the recruiter.\nYou'll receive updates via email.`);
+        }
+
+        // Scroll to section
+        function scrollToSection(event, sectionId) {
+            event.preventDefault();
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Modal functions
+        function openSignInModal() {
+            document.getElementById('signInModal').style.display = 'flex';
+        }
+
+        function closeSignInModal() {
+            document.getElementById('signInModal').style.display = 'none';
+            document.getElementById('signInForm').reset();
+            document.getElementById('signInError').style.display = 'none';
+        }
+
+        function openSignUpModal() {
+            document.getElementById('signUpModal').style.display = 'flex';
+        }
+
+        function closeSignUpModal() {
+            document.getElementById('signUpModal').style.display = 'none';
+            document.getElementById('signUpForm').reset();
+            document.getElementById('passwordStrength').style.display = 'none';
+            document.getElementById('emailError').style.display = 'none';
+            document.getElementById('confirmPasswordError').style.display = 'none';
+        }
+
+        function switchToSignUp() {
+            closeSignInModal();
+            openSignUpModal();
+        }
+
+        function switchToSignIn() {
+            closeSignUpModal();
+            openSignInModal();
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            const signInModal = document.getElementById('signInModal');
+            const signUpModal = document.getElementById('signUpModal');
+            
+            if (e.target === signInModal) {
+                closeSignInModal();
+            }
+            if (e.target === signUpModal) {
+                closeSignUpModal();
+            }
+        });
+
+        // Password strength checker
+        function checkPasswordStrength() {
+            const password = document.getElementById('signUpPassword').value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+
+            if (password.length === 0) {
+                strengthDiv.style.display = 'none';
+                return;
+            }
+
+            strengthDiv.style.display = 'block';
+
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+            strengthBar.className = 'strength-bar';
+            
+            if (strength <= 1) {
+                strengthBar.classList.add('strength-weak');
+                strengthText.textContent = 'Weak';
+                strengthText.style.color = '#f44336';
+            } else if (strength <= 2) {
+                strengthBar.classList.add('strength-medium');
+                strengthText.textContent = 'Medium';
+                strengthText.style.color = '#ff9800';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthText.textContent = 'Strong';
+                strengthText.style.color = '#4caf50';
+            }
+        }
+
+        // Sign Up Form Submit
+        document.getElementById('signUpForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('signUpName').value;
+            const email = document.getElementById('signUpEmail').value;
+            const phone = document.getElementById('signUpPhone').value;
+            const password = document.getElementById('signUpPassword').value;
+            const confirmPassword = document.getElementById('signUpConfirmPassword').value;
+            const accountType = document.getElementById('signUpAccountType').value;
+
+            // Validation
+            const emailError = document.getElementById('emailError');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+
+            emailError.style.display = 'none';
+            confirmPasswordError.style.display = 'none';
+
+            // Check if email already exists
+            if (users.find(user => user.email === email)) {
+                emailError.style.display = 'block';
+                return;
+            }
+
+            // Check if passwords match
+            if (password !== confirmPassword) {
+                confirmPasswordError.style.display = 'block';
+                return;
+            }
+
+            // Check password length
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters long');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                name: name,
+                email: email,
+                phone: phone,
+                password: password,
+                accountType: accountType,
+                createdAt: new Date()
+            };
+
+            users.push(newUser);
+            currentUser = newUser;
+
+            alert(`✅ Account created successfully!\n\nWelcome, ${name}!\nYou are now signed in.`);
+
+            closeSignUpModal();
+            updateUIForLoggedInUser();
+        });
+
+        // Sign In Form Submit
+        document.getElementById('signInForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('signInEmail').value;
+            const password = document.getElementById('signInPassword').value;
+            const signInError = document.getElementById('signInError');
+
+            signInError.style.display = 'none';
+
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                alert(`✅ Welcome back, ${user.name}!`);
+                closeSignInModal();
+                updateUIForLoggedInUser();
+            } else {
+                signInError.textContent = 'Invalid email or password';
+                signInError.style.display = 'block';
+            }
+        });
+
+        // Update UI for logged in user
+        function updateUIForLoggedInUser() {
+            document.getElementById('authButtons').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'flex';
+            
+            const userName = document.getElementById('userName');
+            const userAvatar = document.getElementById('userAvatar');
+            
+            userName.textContent = currentUser.name;
+            userAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                document.getElementById('authButtons').style.display = 'block';
+                document.getElementById('userInfo').style.display = 'none';
+                alert('✅ You have been logged out successfully!');
+            }
+        }
+
+        // Contact Form Submit
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+
+            alert(`✅ Message sent successfully!\n\nThank you, ${name}!\nWe'll respond to ${email} within 24 hours.`);
+
+            document.getElementById('contactForm').reset();
+        });
+    </script>
+</body>
+</html>
